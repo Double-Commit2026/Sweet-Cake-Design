@@ -160,7 +160,7 @@ def seed():
             "brownie", 
             "Afogadinho de brownie",
             "O nosso delicioso brownie, cortado em cubos, com uma camada generosa de Ninho com Nutella.",
-            28.00, 
+            23.00, 
             ordem=1,
             imagem_url="assets/images/afogado-brownie.jpeg"
             )
@@ -179,7 +179,7 @@ def seed():
             "brownie", 
             "Sanduíche de Brownie Recheado",
             "Duas camadas de brownie macio com recheio generoso de chocolate e Ninho super cremoso.",
-            17.50, 
+            15.00, 
             ordem=3,
             imagem_url="assets/images/sand-brownie.webp"
             )
@@ -189,7 +189,7 @@ def seed():
             "Duo Bolo Casadinho Supremo com Brownies",
             "Bolo casadinho super macio, coberto com chocolate ao leite e creme especial, finalizado "
             "com granulado gourmet, acompanhado de 4 quadradinhos de brownie artesanal.",
-            26.90, 
+            23.00, 
             ordem=4,
             imagem_url="assets/images/duo-brownie.webp"
             )
