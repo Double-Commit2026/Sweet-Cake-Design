@@ -33,15 +33,15 @@ def reais(valor):
 # ----------------------------------------------------------------------
 BANNERS = [
     {
-        "chamada": "feliz",                       # opcional: linha manuscrita acima do título
-        "titulo": "Natal",
-        "descricao": "O sabor da Páscoa em cada detalhe! Nossos ovos de colher são feitos com muito carinho, combinando sabores especiais e uma apresentação encantadora.",
-        "imagem_url": "assets/images/banner/Bolo_Coração_Homem-Aranha.webp",   # define imagem destaque
-        "botao_texto": "Fazer meu pedido",               # opcional (padrão: "Fazer meu pedido")
-        "mensagem_whatsapp": "Olá! Gostaria de fazer um pedido de Páscoa.",  # opcional
+        "chamada": "Um carinho em forma de bolo!",                       # opcional: linha manuscrita acima do título
+        "titulo": "Fluffy Cake",
+        "descricao": "Uma cobertura branquinha e delicada esconde uma deliciosa surpresa de chocolate. Perfeito para adoçar o seu dia e tornar qualquer momento ainda mais especial.",
+        "imagem_url": "assets/images/Fluffy-Cake.webp",   # define imagem destaque
+        "botao_texto": "Quero experimentar!",               # opcional (padrão: "Fazer meu pedido")
+        "mensagem_whatsapp": "",  # opcional
                                                         # opcional: aparece a partir deste dia                        
                                                         # opcional: some depois deste dia
-        "ativo": False,                                  # opcional: False deixa o banner guardado, mas escondido
+        "ativo": True,                                  # opcional: False deixa o banner guardado, mas escondido
     },
 ]
 
