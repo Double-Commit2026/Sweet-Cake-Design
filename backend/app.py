@@ -16,7 +16,6 @@ from flask_cors import CORS
 from config.settings import settings
 from routes import categories, products, pricing, cart, store_info, banners
 
-
 app = Flask(__name__)
 
 raw_origins = settings.FRONTEND_ORIGIN or "*"

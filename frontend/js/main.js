@@ -35,13 +35,20 @@ function initHeroCarousel() {
   let atual = 0;
   let timer = null;
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> funcionaLocal-2.0
   function mostrar(i) {
     atual = (i + slides.length) % slides.length;
     slides.forEach((slide, idx) => {
       const ativo = idx === atual;
       slide.classList.toggle("is-active", ativo);
       slide.setAttribute("aria-hidden", ativo ? "false" : "true");
+<<<<<<< HEAD
+=======
+
+>>>>>>> funcionaLocal-2.0
     });
   }
 
@@ -225,6 +232,7 @@ async function initFeaturedBanner() {
     return `https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent(mensagem)}`;
   };
 
+  // Cria e dá função ao botão do banner
   root.innerHTML = `
     <div class="featured__track">
       ${banners
@@ -237,8 +245,8 @@ async function initFeaturedBanner() {
             ${b.descricao ? `<p class="featured-slide__desc">${escapeHTML(b.descricao)}</p>` : ""}
             ${
               numeroWhatsapp
-                ? `<a class="btn btn--primary" href="${escapeHTML(linkWhatsapp(b))}" target="_blank" rel="noopener">${escapeHTML(b.botao_texto)} <span aria-hidden="true">→</span></a>`
-                : ""
+                ? `<a class="btn btn--primary" href="${escapeHTML(linkWhatsapp(b))}" target="_blank" rel="noopener" ${b.titulo === "Fluffy Cake" 
+                  ? `data-featured-product="${escapeHTML(b.titulo)}"` : ""}>${escapeHTML(b.botao_texto)} <span aria-hidden="true">→</span></a>`: ""
             }
           </div>
           <div class="featured-slide__media">
@@ -248,6 +256,26 @@ async function initFeaturedBanner() {
         )
         .join("")}
     </div>`;
+
+    // cria a condição de exceção para abrir detalhes de produto 
+    root.querySelectorAll("[data-featured-product]").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        const titulo = link.dataset.featuredProduct.trim().toLocaleLowerCase("pt-BR");
+        const produto = Search.produtos.find(
+          (p) => p.nome.trim().toLocaleLowerCase("pt-BR") === titulo
+        );
+
+        if (!produto) return;
+
+        event.preventDefault();
+
+        if (produto.categoria.tipo === "encomenda") {
+          ProductWizard.open(produto.id);
+        } else {
+          productDetail.open(produto);
+        }
+      });
+    });
 
   const slides = Array.from(root.querySelectorAll(".featured-slide"));
 

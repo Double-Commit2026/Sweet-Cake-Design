@@ -33,14 +33,14 @@ def reais(valor):
 # ----------------------------------------------------------------------
 BANNERS = [
     {
-        "chamada": "Novidade do momento",                       # opcional: linha manuscrita acima do título
-        "titulo": "Morango Cravejado",
-        "descricao": "Morango coberto com brigadeiro de ninho e chocolate branco, com pequenos pedaços de caramelo!",
-        "imagem_url": "assets/images/banner/morango_cravejado.webp",   # define imagem destaque 723 x 519
-        "botao_texto": "Fazer meu pedido",               # opcional (padrão: "Fazer meu pedido")
-        "mensagem_whatsapp": "Olá! Gostaria de pedir um morango cravejado",  # opcional
-        "data_inicio": "2026-10-22",                                                # opcional: aparece a partir deste dia -> "data_inicio": "2026-10-22"                     
-        "data_fim": "2026-12-31",                                                # opcional: some depois deste dia -> "data_fim": "2026-12-31"
+        "chamada": "Um carinho em forma de bolo!",                       # opcional: linha manuscrita acima do título
+        "titulo": "Fluffy Cake",
+        "descricao": "Uma cobertura branquinha e delicada esconde uma deliciosa surpresa de chocolate. Perfeito para adoçar o seu dia e tornar qualquer momento ainda mais especial.",
+        "imagem_url": "assets/images/Fluffy-Cake.webp",   # define imagem destaque
+        "botao_texto": "Quero experimentar!",               # opcional (padrão: "Fazer meu pedido")
+        "mensagem_whatsapp": "",  # opcional
+                                                        # opcional: aparece a partir deste dia                        
+                                                        # opcional: some depois deste dia
         "ativo": True,                                  # opcional: False deixa o banner guardado, mas escondido
     },
 ]
@@ -295,6 +295,15 @@ def seed():
             50.00,  
             ordem=7,
             imagem_url="assets/images/bolo_cobertura.webp"
+            )
+
+        add_fixed_product(
+            "bolos-caseiros", 
+            "Fluffy Cake",
+            "Massa de chocolate fofinha com recheio de chocolate e cobertura de mousse de ninho!", 
+            25.00,  
+            ordem=8,
+            imagem_url="assets/images/Fluffy-Cake.webp"
             )
         
         add_fixed_product(

@@ -8,7 +8,11 @@ Otimiza as imagens do site Sweet Cake.
 
 Uso (na raiz do projeto, no PowerShell):
 
+<<<<<<< HEAD
     pip install pillow ou python -m pip install pillow
+=======
+    pip install pillow
+>>>>>>> funcionaLocal-2.0
     python otimizar_imagens.py                 # simulação: só mostra o que faria
     python otimizar_imagens.py --aplicar       # grava de verdade
 
