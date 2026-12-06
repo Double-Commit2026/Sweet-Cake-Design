@@ -35,20 +35,12 @@ function initHeroCarousel() {
   let atual = 0;
   let timer = null;
 
-<<<<<<< HEAD
-
-=======
->>>>>>> funcionaLocal-2.0
   function mostrar(i) {
     atual = (i + slides.length) % slides.length;
     slides.forEach((slide, idx) => {
       const ativo = idx === atual;
       slide.classList.toggle("is-active", ativo);
       slide.setAttribute("aria-hidden", ativo ? "false" : "true");
-<<<<<<< HEAD
-=======
-
->>>>>>> funcionaLocal-2.0
     });
   }
 
