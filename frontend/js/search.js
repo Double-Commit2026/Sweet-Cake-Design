@@ -86,7 +86,7 @@ const Search = {
 
     this.resultsEl.innerHTML = resultados
       .map((p) => {
-        const ehEncomenda = p.categoria.tipo === "encomenda";
+        const ehEncomenda = p.tipo_preco !== "fixo";
         const tagOuPreco = ehEncomenda
           ? `<span class="search__tag">Sob encomenda</span>`
           : `<span class="search__price">${CartUI.formatBRL(p.preco)}</span>`;
@@ -116,7 +116,7 @@ const Search = {
     this._esconderResultados();
     this._limparInput();
 
-    if (produto.categoria.tipo === "encomenda") {
+    if (produto.tipo_preco !== "fixo") {
       ProductWizard.open(produto.id);
     } else {
       productDetail.open(produto);

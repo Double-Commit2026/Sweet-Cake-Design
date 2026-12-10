@@ -103,6 +103,13 @@
           <div class="hero__actions">
             <a href="#catalogo" class="btn btn--primary">Ver catálogo</a>
             <a href="#bolos-personalizados" class="btn btn--outline">Montar meu bolo</a>
+            <a href="#natal" class="btn btn--natal" id="btn-natal" hidden>
+              <svg class="btn--natal__icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3 7 9h3L5.5 14.5h4L5 20h14l-4.5-5.5h4L14 9h3Z"/>
+                <rect x="11" y="20" width="2" height="2.5" rx="0.5"/>
+              </svg>
+              <span>Ver cardápio de Natal</span>
+            </a>
           </div>
           <ul class="hero__features">
             <li>
@@ -205,6 +212,18 @@
     <!-- Destaques da temporada (a seção se remove sozinha quando não há banners ativos) -->
     <section class="featured" id="destaques" aria-label="Destaques da temporada">
       <div class="featured__inner" id="featured-root"></div>
+    </section>
+
+    <!-- Cardápio de Natal: só aparece enquanto houver categorias "sazonal" em vigor -->
+    <section class="section" id="natal" hidden>
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">edição especial</span>
+          <h2>Cardápio de Natal</h2>
+          <p>Chocotones, sobremesas e bolos com decoração natalina.</p>
+        </div>
+        <div id="seasonal-grid"></div>
+      </div>
     </section>
 
     <!-- ==========================================================================

@@ -180,6 +180,83 @@ p { margin: 0 0 1em; color: var(--color-text); }
   transform: none !important;
 }
 
+/* Botão "Ver cardápio de Natal" ------------------------------------------ */
+
+.btn--natal {
+  position: relative;
+  overflow: hidden;
+  gap: 10px;
+  padding-inline: 24px;
+  color: #fff;
+  border: 0;
+  background: linear-gradient(135deg, var(--color-primary-dark) 0%, #b81d3a 100%);
+  box-shadow:
+    0 6px 16px rgba(122, 27, 61, 0.28),
+    inset 0 0 0 1.5px rgba(247, 205, 130, 0.55);   /* anel dourado */
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn--natal[hidden] { display: none; }   /* o .btn força display, então o hidden precisa disso */
+
+.btn--natal:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 10px 22px rgba(122, 27, 61, 0.35),
+    inset 0 0 0 1.5px rgba(247, 205, 130, 0.9);
+}
+
+.btn--natal__icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: #fde7c4;                                    /* creme dourado */
+  transition: transform 0.25s ease;
+}
+
+.btn--natal:hover .btn--natal__icon { transform: rotate(-8deg) scale(1.12); }
+
+/* estrelinha que cintila no canto */
+.btn--natal::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 14px;
+  width: 9px;
+  height: 9px;
+  background: #f7cd82;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: natal-twinkle 2.4s ease-in-out infinite;
+}
+
+/* brilho que atravessa o botão de vez em quando */
+.btn--natal::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-150%) skewX(-20deg);
+  animation: natal-shine 5s ease-in-out infinite;
+}
+
+@keyframes natal-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@keyframes natal-shine {
+  0%, 60% { transform: translateX(-150%) skewX(-20deg); }
+  100% { transform: translateX(350%) skewX(-20deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn--natal::before { animation: none; opacity: 1; }
+  .btn--natal::after { display: none; }
+}
+
 /* Chips / navegação por categoria --------------------------------------- */
 
 .chip-row {
