@@ -111,24 +111,30 @@ def seed():
         # ------------------------------------------------------------------
         categorias = [
             # slug, nome, tipo, ordem
-            ("brownie", "Brownie", "delivery", 1),
-            ("vulcoes", "Vulcões", "delivery", 2),
-            ("bolos-caseiros", "Bolos Caseiros", "delivery", 3),
-            ("pao-de-batata", "Pão de Batata", "delivery", 4),
-            ("doces", "Doces", "delivery", 5),
-            ("bolos", "Bolos", "encomenda", 6),
-            ("cento_docinhos", "Cento de docinhos", "encomenda", 7),
-            ("linha-especial", "Linha Especial", "encomenda", 8),
+            ("brownie", "Brownie", "delivery", 1, None, None),
+            ("vulcoes", "Vulcões", "delivery", 2, None, None),
+            ("bolos-caseiros", "Bolos Caseiros", "delivery", 3, None, None),
+            ("pao-de-batata", "Pão de Batata", "delivery", 4, None, None),
+            ("doces", "Doces", "delivery", 5, None, None),
+            ("bolos", "Bolos", "encomenda", 6, None, None),
+            ("cento_docinhos", "Cento de docinhos", "encomenda", 7, None, None),
+            ("linha-especial", "Linha Especial", "encomenda", 8, None, None),
+
+            # Cardápio de Natal (aparece somente nas datas de inicio e fim)
+            ("natal-chocotones", "Chocotones", "sazonal", 20, "2026-12-01", "2026-12-30"), # data de inicio e fim
+            ("natal-sobremesas", "Sobremesas", "sazonal", 21, "2026-12-01", "2026-12-30"), # data de inicio e fim
+            ("natal-bolos", "Bolos caseiros", "sazonal", 22, "2026-12-01", "2026-12-30"), # data de inicio e fim
+            ("natal-monte-seu-bolo", "Monte seu bolo", "sazonal", 23, "2026-12-01", "2026-12-30"), # data de inicio e fim
         ]
         cat_ids = {}
-        for slug, nome, tipo, ordem in categorias:
+        for slug, nome, tipo, ordem, data_inicio, data_fim in categorias:
             cur.execute(
                 """
-                INSERT INTO categories (slug, nome, tipo, ordem) 
-                VALUES (%s, %s, %s, %s) 
+                INSERT INTO categories (slug, nome, tipo, ordem, data_inicio, data_fim) 
+                VALUES (%s, %s, %s, %s, %s::date, %s::date) 
                 RETURNING id
                 """,
-                (slug, nome, tipo, ordem),
+                (slug, nome, tipo, ordem, data_inicio, data_fim),
             )
             cat_ids[slug] = cur.fetchone()["id"]
 
@@ -576,6 +582,79 @@ def seed():
         add_variant(p, "20cm · 2 camadas de bolo e 1 de recheio", 200.00, serve=18, ordem=2)
         add_variant(p, "20cm · 3 camadas de bolo e 2 de recheio", 300.00, serve=25, ordem=3)
         add_common_groups(p, RECHEIO_REDONDO_CORACAO, DECORACAO_REDONDO_CORACAO)
+
+        # ------------------------------------------------------------------
+        # CARDÁPIO ESPECIAL DE NATAL
+        # ------------------------------------------------------------------
+
+        def add_recheado(slug, nome, descricao, variante, preco, recheios, ordem, imagem_url=None):
+            pid = add_configurable_product(slug, nome, descricao, ordem=ordem, imagem_url=imagem_url)
+            add_variant(pid, variante, preco, ordem=1)
+            g = add_option_group(pid, "Recheio", obrigatorio=True, ordem=1)
+            for i, recheio in enumerate(recheios):
+                add_option(g, recheio, 0, ordem=i)
+
+        # Chocotones — o cliente escolhe o recheio, o preço não muda
+        add_recheado("natal-chocotones", "Mini chocotone (150g)",
+                     "Cobertura de ganache de chocolate + recheio de ninho ou brigadeiro.",
+                     "150g", 25.00, ["Ninho", "Brigadeiro"], ordem=1, imagem_url="assets/images/sazonal/mini-choco.jpeg")
+        add_recheado("natal-chocotones", "Fatia recheada",
+                     "Fatia de chocotone recheada com casadinho ou ninho com Nutella.",
+                     "Fatia", 20.00, ["Casadinho", "Ninho com Nutella"], ordem=2, imagem_url="assets/images/sazonal/fatia-choco.jpeg")
+        add_recheado("natal-chocotones", "Chocotone Recheado (800g)",
+                     "Cobertura de ganache de chocolate + recheio de brigadeiro, ninho ou casadinho.",
+                     "800g", 80.00, ["Brigadeiro", "Ninho", "Casadinho"], ordem=3, imagem_url="assets/images/sazonal/choco-800g-tradi.jpeg")
+        add_recheado("natal-chocotones", "Chocotone Premium (800g)",
+                     "Cobertura de ganache de chocolate + recheio de ninho com Nutella, mousse de chocolate ou brigadeiro trufado.",
+                     "800g", 90.00, ["Ninho com Nutella", "Mousse de chocolate", "Brigadeiro trufado"], ordem=4, imagem_url="assets/images/sazonal/choco-800g-premium.jpeg")
+
+        # Travessa — tamanho P/M e sabor
+        travessa = add_configurable_product(
+            "natal-sobremesas", "Travessa",
+            "Branca de neve: creme de ninho, pedaços de morango, geleia de morango, mousse de chantilly e pedaços de chocolate. "
+            "Jasmine: creme de chocolate, mousse de chocolate, amendoim e Nutella.",
+            ordem=1,
+            imagem_url="assets/images/sazonal/travessa-branca-de-neve.jpeg"
+        )
+        add_variant(travessa, "P (600g)", 70.00, ordem=1)
+        add_variant(travessa, "M (1,2L)", 130.00, ordem=2)
+        g = add_option_group(travessa, "Sabor", obrigatorio=True, ordem=1)
+        add_option(g, "Branca de neve", 0, ordem=1)
+        add_option(g, "Jasmine", 0, ordem=2)
+
+        # Taças — preço fixo
+        add_fixed_product("natal-sobremesas", "Taça de cupuaçu",
+                          "2,2L, mousse de cupuaçu, pedaços de biscoito e geleia de cupuaçu.", 195.00, ordem=2, imagem_url="assets/images/sazonal/taca-cupuacu.jpeg")
+        add_fixed_product("natal-sobremesas", "Taça Nega maluca",
+                          "2,2L, bolo de chocolate, mousse de chocolate e pedaços de chocolate.", 200.00, ordem=3, imagem_url="assets/images/sazonal/taca-negamaluca.jpeg")
+        add_fixed_product("natal-sobremesas", "Taça Delícia de abacaxi",
+                          "2,2L, mousse de abacaxi, bolo molhado, pedaços de abacaxi e cream cheese.", 200.00, ordem=4, imagem_url="assets/images/sazonal/taca-delicia-abacaxi.jpeg")
+        add_fixed_product("natal-sobremesas", "Taça prestígio",
+                          "2,2L, creme de chocolate, mousse de chocolate, creme de coco e bolo molhado.", 200.00, ordem=5, imagem_url="assets/images/sazonal/taca-prestigio.jpeg")
+
+        # Bolos caseirinhos (vulcões de Natal) — preço fixo
+        add_fixed_product("natal-bolos", "Vulcão Red velvet",
+                          "Massa red velvet, cobertura de ninho e decoração de Natal.", 110.00, ordem=1, imagem_url="assets/images/sazonal/bolo-vulcao-redvelvet.jpeg")
+        add_fixed_product("natal-bolos", "Vulcão Fluffy cake",
+                          "Massa de chocolate, recheio de brigadeiro e cobertura de mousse de ninho e decoração de Natal.", 110.00, ordem=2, imagem_url="assets/images/sazonal/Fluffy-Cake-natal.webp")
+        add_fixed_product("natal-bolos", "Vulcão Chocolatudo",
+                          "Massa de chocolate, cobertura de chocolate e decoração de Natal.", 100.00, ordem=3, imagem_url="assets/images/sazonal/vulcao-choco.jpeg")
+        add_fixed_product("natal-bolos", "Vulcão Ninho",
+                          "Massa amanteigada, cobertura de ninho e decoração de Natal.", 100.00, ordem=4, imagem_url="assets/images/sazonal/vulcao-ninho.jpeg")
+
+        # Monte seu bolo — tamanho e sabor
+        monte = add_configurable_product(
+            "natal-monte-seu-bolo", "Monte seu bolo",
+            "Escolha o tamanho e o sabor. Mande sua referência para a gente.",
+            ordem=1,
+            imagem_url="assets/images/sazonal/mini-bolo-natal.jpeg"
+        )
+        add_variant(monte, "13x9cm", 120.00, ordem=1)   # PDF: "R$ 120,0" — confirmar
+        add_variant(monte, "15x9cm", 175.00, ordem=2)
+        add_variant(monte, "20x9cm", 200.00, ordem=3)
+        g = add_option_group(monte, "Sabor", obrigatorio=True, ordem=1)
+        for i, sabor in enumerate(["Brigadeiro", "Ninho", "Cupuaçu com ninho", "Doce de leite"]):
+            add_option(g, sabor, 0, ordem=i)
 
         seed_banners(cur)
 

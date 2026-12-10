@@ -11,6 +11,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   Search.init();
   initHeroCarousel();
   initFeaturedBanner();
+  initHeroCarousel();
+  initFeaturedBanner();
+  initSeasonalMenu();
   
   document.getElementById("overlay").addEventListener("click", () => ProductWizard.close());
   document.getElementById("wizard-sheet-close").addEventListener("click", () => ProductWizard.close());
@@ -72,10 +75,95 @@ function initHeroCarousel() {
  * Coração) e monta um cartão de entrada para o wizard de cada um.
  */
 
+// Monta as seções (uma por categoria) com cards de wizard ou de preço fixo.
+// Devolve false quando não há nenhum produto para mostrar.
+async function renderProductSections(grid, categorias) {
+  const listas = await Promise.all(categorias.map((c) => api.getProducts({ categoria: c.slug })));
+  const secoes = categorias
+    .map((categoria, i) => ({ categoria, produtos: listas[i] }))
+    .filter((s) => s.produtos.length > 0);
+
+  if (secoes.length === 0) return false;
+
+  grid.innerHTML = secoes
+    .map(
+      (s) => `
+    <div class="catalog-category">
+      <div class="catalog-category__title"><h3>${s.categoria.nome}</h3></div>
+      <div class="custom-cake-grid__cards">
+        ${s.produtos
+          .map((p) =>
+            p.tipo_preco === "fixo"
+              ? Catalog._cardHTML(p)
+              : customCardHTML(p, s.categoria.slug)
+          )
+          .join("")}
+      </div>
+    </div>`
+    )
+    .join("");
+
+  secoes.forEach((s) =>
+    s.produtos.filter((p) => p.tipo_preco === "fixo").forEach((p) => (Catalog.produtosPorId[p.id] = p))
+  );
+
+  grid.querySelectorAll(".custom-card").forEach((card) => {
+    card.addEventListener("click", () => ProductWizard.open(Number(card.dataset.productId)));
+  });
+
+  grid.querySelectorAll(".product-card__image[data-detail-id]").forEach((img) => {
+    img.addEventListener("click", () => {
+      const produto = Catalog.produtosPorId[Number(img.dataset.detailId)];
+      if (produto) productDetail.open(produto);
+    });
+  });
+
+  grid.querySelectorAll(".product-card [data-add-fixed]").forEach((btn) => {
+    btn.addEventListener("click", () => Catalog._adicionarAoCarrinho(btn));
+  });
+
+  revealOnScroll(grid.querySelectorAll(".reveal"));
+  return true;
+}
+
 async function initCustomCakeCards() {
+  const grid = document.getElementById("custom-cake-grid");
+  try {
+    const categorias = (await api.getCategories()).filter((c) => c.tipo === "encomenda");
+    if (!(await renderProductSections(grid, categorias))) {
+      grid.innerHTML = `<div class="state-message"><strong>Cardápio de encomendas em atualização.</strong>Fale conosco pelo WhatsApp.</div>`;
+    }
+  } catch (erro) {
+    grid.innerHTML = `<div class="state-message"><strong>Não foi possível carregar o cardápio de encomendas.</strong>Tente novamente.</div>`;
+  }
+}
+
+// Cardápio sazonal (Natal): a seção só existe enquanto houver categorias em vigor.
+async function initSeasonalMenu() {
+  const section = document.getElementById("natal");
+  const grid = document.getElementById("seasonal-grid");
+  if (!section || !grid) return;
+  try {
+    const categorias = (await api.getCategories()).filter((c) => c.tipo === "sazonal");
+    if (categorias.length && (await renderProductSections(grid, categorias))) {
+      section.hidden = false;
+          if (categorias.length && (await renderProductSections(grid, categorias))) {
+            section.hidden = false;
+            document.getElementById("btn-natal")?.removeAttribute("hidden");   // <- nova
+          } else {
+            section.remove();
+          }
+    } else {
+      section.remove();
+    }
+  } catch (erro) {
+    section.remove();
+  }
+}
+
 const CUSTOM_ICONS = {
-  cake: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16"/><path d="M5 21v-6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6"/><path d="M5 17c1.5 1.2 2.5 1.2 3.5 0s2.5-1.2 3.5 0 2.5 1.2 3.5 0 2-1.2 3.5 0"/><path d="M12 13V9"/><path d="M12 9c-.9-1-.9-1.8 0-2.8.9 1 .9 1.8 0 2.8z"/></svg>`,
-  candy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M7.7 9.8 3.5 7.5v9l4.2-2.3"/><path d="M16.3 9.8l4.2-2.3v9l-4.2-2.3"/></svg>`,
+  cake: "🎂",
+  candy: "🍬",
 };
 
 const CUSTOM_CATEGORY_ICON = {
@@ -104,61 +192,6 @@ function customCardHTML(p, slug) {
         <span class="custom-card__cta">Personalizar <span aria-hidden="true">→</span></span>
       </span>
     </button>`;
-}
-
-  const grid = document.getElementById("custom-cake-grid");
-  try {
-    const categorias = (await api.getCategories()).filter((c) => c.tipo === "encomenda");
-    const resultadosPorCategoria = await Promise.all(categorias.map((c) => api.getProducts({ categoria: c.slug })));
-
-    const secoes = categorias
-      .map((cat, i) => ({ categoria: cat, produtos: resultadosPorCategoria[i] }))
-      .filter((s) => s.produtos.length > 0);
-
-    if (secoes.length === 0) {
-      grid.innerHTML = `<div class="state-message"><strong>Cardápio de encomendas em atualização.</strong>Fale conosco pelo WhatsApp.</div>`;
-      return;
-    }
-
-    grid.innerHTML = secoes
-      .map(
-        (s) => `
-      <div class="catalog-category">
-        <div class="catalog-category__title"><h3>${s.categoria.nome}</h3></div>
-        <div class="custom-cake-grid__cards">
-          ${s.produtos
-            .map((p) =>
-              p.tipo_preco === "fixo"
-                ? Catalog._cardHTML(p)
-                : customCardHTML(p,s.categoria.slug)
-            )
-            .join("")}
-        </div>
-      </div>`
-      )
-      .join("");
-
-    secoes.forEach((s) => s.produtos.filter((p) => p.tipo_preco === "fixo").forEach((p) => (Catalog.produtosPorId[p.id] = p)));
-
-    grid.querySelectorAll(".custom-card").forEach((card) => {
-      card.addEventListener("click", () => ProductWizard.open(Number(card.dataset.productId)));
-    });
-
-    grid.querySelectorAll(".product-card__image[data-detail-id]").forEach((img) => {
-      img.addEventListener("click", () => {
-        const produto = Catalog.produtosPorId[Number(img.dataset.detailId)];
-        if (produto) productDetail.open(produto);
-      });
-    });
-
-    grid.querySelectorAll(".product-card [data-add-fixed]").forEach((btn) => {
-      btn.addEventListener("click", () => Catalog._adicionarAoCarrinho(btn));
-    });
-
-    revealOnScroll(grid.querySelectorAll(".reveal"));
-  } catch (erro) {
-    grid.innerHTML = `<div class="state-message"><strong>Não foi possível carregar o cardápio de encomendas.</strong>Tente novamente.</div>`;
-  }
 }
 
 /** Preenche endereço, horário, formas de pagamento e link do WhatsApp na seção de contato. */

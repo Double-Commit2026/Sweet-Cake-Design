@@ -13,9 +13,18 @@ def centavos_para_reais(centavos):
     return round(centavos / 100, 2)
 
 
+# Categoria "em vigor": sem datas, ou hoje dentro da janela (fuso de Belém).
+CATEGORIA_EM_VIGOR = """
+    AND (c.data_inicio IS NULL OR c.data_inicio <= (NOW() AT TIME ZONE 'America/Belem')::date)
+    AND (c.data_fim IS NULL OR c.data_fim >= (NOW() AT TIME ZONE 'America/Belem')::date)
+"""
+
+
 def list_categories(conn):
     rows = conn.execute(
-        "SELECT id, slug, nome, tipo, descricao, ordem FROM categories ORDER BY ordem"
+        "SELECT c.id, c.slug, c.nome, c.tipo, c.descricao, c.ordem FROM categories c WHERE TRUE"
+        + CATEGORIA_EM_VIGOR
+        + "ORDER BY c.ordem"
     ).fetchall()
     return [dict(r) for r in rows]
 
@@ -30,6 +39,7 @@ def list_products(conn, categoria_slug=None, apenas_destaque=False):
         WHERE p.disponivel = TRUE
     """
     params = []
+    query += CATEGORIA_EM_VIGOR
     if categoria_slug:
         query += " AND c.slug = %s"
         params.append(categoria_slug)
