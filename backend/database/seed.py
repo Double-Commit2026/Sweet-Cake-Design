@@ -124,7 +124,8 @@ def seed():
             ("natal-chocotones", "Chocotones", "sazonal", 20, "2026-12-01", "2026-12-30"), # data de inicio e fim
             ("natal-sobremesas", "Sobremesas", "sazonal", 21, "2026-12-01", "2026-12-30"), # data de inicio e fim
             ("natal-bolos", "Bolos caseiros", "sazonal", 22, "2026-12-01", "2026-12-30"), # data de inicio e fim
-            ("natal-monte-seu-bolo", "Monte seu bolo", "sazonal", 23, "2026-12-01", "2026-12-30"), # data de inicio e fim
+            ("natal-doces", "Doces de natal", "sazonal", 23, "2026-12-01", "2026-12-30"), # data de inicio e fim
+            ("natal-monte-seu-bolo", "Monte seu bolo", "sazonal", 24, "2026-12-01", "2026-12-30"), # data de inicio e fim
         ]
         cat_ids = {}
         for slug, nome, tipo, ordem, data_inicio, data_fim in categorias:
@@ -642,6 +643,10 @@ def seed():
                           "Massa de chocolate, cobertura de chocolate e decoração de Natal.", 100.00, ordem=3, imagem_url="assets/images/sazonal/vulcao-choco.jpeg")
         add_fixed_product("natal-bolos", "Vulcão Ninho",
                           "Massa amanteigada, cobertura de ninho e decoração de Natal.", 100.00, ordem=4, imagem_url="assets/images/sazonal/vulcao-ninho.jpeg")
+
+        # Doces de Natal
+        add_fixed_product("natal-doces", "Caixinha de doces natalinos",
+                          "contém 10 doces personalizados, docinhos sortidos", 49.00, ordem=1, imagem_url="assets/images/sazonal/caixa-natalina.jpeg")
 
         # Monte seu bolo — tamanho e sabor
         monte = add_configurable_product(
