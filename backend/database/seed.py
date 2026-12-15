@@ -645,7 +645,7 @@ def seed():
 
         # Doces de Natal
         add_fixed_product("natal-doces", "Caixinha de doces natalinos",
-                          "contém 10 doces personalizados, docinhos sortidos", 49.00, ordem=1, imagem_url="assets/images/sazonal/caixa-natalina.jpeg")
+                          "contém 10 doces personalizados, docinhos sortidos. Decoração de Lacinhos, estrelas e árvore de Natal", 49.00, ordem=1, imagem_url="assets/images/sazonal/caixa-natalina.jpeg")
 
         # Monte seu bolo — tamanho e sabor
         monte = add_configurable_product(
